@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ICT WITH KAVISHAN GUNAWARDANA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070d1a;
+      --surface: #0f172a;
+      --card: #111c33;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --indigo: #6366f1;
+      --wa: #22c55e;
+      --yt: #ef4444;
+      --border: rgba(255, 255, 255, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Noto Sans Sinhala', sans-serif;
+      background: radial-gradient(circle at top, #132347 0%, var(--bg) 62%);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: rgba(10, 17, 34, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      font-family: 'Orbitron', 'Noto Sans Sinhala', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--cyan);
+      letter-spacing: 0.4px;
+      line-height: 1.25;
+    }
+
+    .page-pills {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.74rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pill-btn.active {
+      background: var(--cyan);
+      color: #04101f;
+      border-color: var(--cyan);
+      transform: scale(1.08);
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      perspective: 1800px;
+      touch-action: pan-y;
+    }
+
+    .book-viewport {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+    }
+
+    .page-sheet {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: left center;
+      backface-visibility: hidden;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    .page-sheet.flip-out-next {
+      transform: rotateY(-105deg) scale(0.96);
+      opacity: 0.15;
+    }
+
+    .page-sheet.flip-out-prev {
+      transform-origin: right center;
+      transform: rotateY(105deg) scale(0.96);
+      opacity: 0.15;
+    }
+
+    .page-sheet.flip-in-next {
+      animation: pageTurnInNext 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .page-sheet.flip-in-prev {
+      animation: pageTurnInPrev 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pageTurnInNext {
+      0% {
+        transform-origin: left center;
+        transform: rotateY(75deg) scale(0.97);
+        opacity: 0.2;
+      }
+      100% {
+        transform-origin: left center;
+        transform: rotateY(0deg) scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes pageTurnInPrev {
+      0% {
+        transform-origin: right center;
+        transform: rotateY(-75deg) scale(0.97);
+        opacity: 0.2;
+      }
+      100% {
+        transform-origin: right center;
+        transform: rotateY(0deg) scale(1);
+        opacity: 1;
+      }
+    }
+
+    /* Exact A4 Image Wrapper */
+    .a4-image-wrapper {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow:
+        -6px 0 14px rgba(0, 0, 0, 0.35),
+        0 22px 55px rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .a4-image-wrapper img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: min(94vw, 540px);
+      max-height: 78dvh;
+      object-fit: contain;
+    }
+
+    /* Page 3: ICT Deco + Animation + Short Note Button */
+    .ict-deco-card {
+      width: 100%;
+      position: relative;
+      background: linear-gradient(160deg, rgba(17, 28, 51, 0.97), rgba(9, 15, 30, 0.99));
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      border-radius: 16px;
+      padding: 32px 24px;
+      overflow: hidden;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: min(74dvh, 680px);
+    }
+
+    .ict-deco-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(34, 211, 238, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+    }
+
+    .deco-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .tech-badge {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      animation: pulseGlow 2.4s infinite ease-in-out;
+    }
+
+    .binary-anim {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.76rem;
+      color: #7dd3fc;
+      letter-spacing: 2px;
+      animation: floatBit 3s infinite ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.25); }
+      50% { box-shadow: 0 0 18px 2px rgba(34, 211, 238, 0.35); }
+    }
+
+    @keyframes floatBit {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .deco-heading {
+      position: relative;
+      z-index: 1;
+      font-family: 'Orbitron', 'Noto Sans Sinhala', sans-serif;
+      font-size: 1.4rem;
+      line-height: 1.45;
+      margin-bottom: 12px;
+      color: #ffffff;
+    }
+
+    .deco-desc {
+      position: relative;
+      z-index: 1;
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.7;
+      margin-bottom: 26px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.14s ease, filter 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      background: linear-gradient(135deg, var(--cyan), var(--indigo));
+      color: #04101f;
+      box-shadow: 0 10px 24px rgba(34, 211, 238, 0.25);
+    }
+
+    /* Page 5: Register For A/L Classes */
+    .reg-card {
+      width: 100%;
+      background: rgba(17, 28, 51, 0.97);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65);
+    }
+
+    .reg-title {
+      font-size: 1.28rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+
+    .reg-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 480px) {
+      .option-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mode-option-btn {
+      padding: 14px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #0b1326;
+      color: var(--text);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .mode-option-btn small {
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .mode-option-btn.selected {
+      background: rgba(34, 211, 238, 0.14);
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.22);
+    }
+
+    .form-panel {
+      display: none;
+      background: #0b1326;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 16px;
+      animation: fadeForm 0.25s ease;
+    }
+
+    .form-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeForm {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.12);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: #070d1a;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--cyan);
+    }
+
+    .btn-wa-submit {
+      width: 100%;
+      background: var(--wa);
+      color: #052e16;
+      margin-top: 4px;
+    }
+
+    .yt-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.14);
+    }
+
+    .yt-link-btn {
+      width: 100%;
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      font-size: 0.86rem;
+    }
+
+    .yt-link-btn:hover {
+      background: rgba(239, 68, 68, 0.24);
+    }
+
+    .contact-footer-box {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .contact-text strong {
+      display: block;
+      font-size: 0.95rem;
+      color: #ffffff;
+    }
+
+    .contact-text span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .wa-direct-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--wa);
+      color: #052e16;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 10px 14px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.25);
+      transition: transform 0.14s ease;
+    }
+
+    .wa-direct-btn:active {
+      transform: scale(0.96);
+    }
+
+    footer {
+      background: rgba(10, 17, 34, 0.94);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      z-index: 20;
+    }
+
+    .nav-bar {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .page-counter {
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand" id="headerTitle">ICT WITH KAVISHAN GUNAWARDANA</div>
+    <div class="page-pills" id="pagePills"></div>
+  </header>
+
+  <main id="swipeArea">
+    <div class="book-viewport">
+      <div class="page-sheet" id="pageSheet"></div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="nav-bar">
+      <button class="nav-btn" id="prevBtn" type="button">&#8592; පෙර</button>
+      <div class="page-counter" id="pageCounter">Page 01 / 05</div>
+      <button class="nav-btn" id="nextBtn" type="button">ඊළඟ &#8594;</button>
+    </div>
+  </footer>
+
+  <script>
+    const CONFIG = {
+      headerTitle: "ICT WITH KAVISHAN GUNAWARDANA",
+      totalPages: 5,
+      whatsappTargetNumber: "94719905312",
+      images: {
+        1: "images/page1.jpg",
+        2: "images/page2.jpg",
+        4: "images/page4.jpg"
+      },
+      page3: {
+        badge: "0101 • 2026 O/L ICT",
+        binary: "10110 01101",
+        title: "SHORT NOTE For 2026 O/L ICT Student",
+        desc: "2026 O/L ICT සිසුන් සඳහා සැකසූ Short Note PDF එක පහත Button එක ක්ලික් කර ලබාගන්න.",
+        buttonText: "Open 2026 O/L ICT Short Note",
+        shortNoteUrl: "https://drive.google.com/file/d/1Wwr8eVx2mkTdojgh9gaHoXG74OZ5rjLY/view?usp=sharing"
+      },
+      page5: {
+        title: "Register For A/L classes",
+        subtitle: "ඔබට ගැළපෙන පන්ති ආකාරය (Option එක) තෝරා Form එක පුරවන්න.",
+        youtubeUrl: "http://www.youtube.com/@ictwithkavishangunawardana5519",
+        youtubeButtonText: "Visit Our YouTube Channel"
+      }
+    };
+
+    document.getElementById("headerTitle").textContent = CONFIG.headerTitle;
+    document.title = CONFIG.headerTitle;
+
+    const TOTAL = CONFIG.totalPages;
+    let currentPage = 1;
+    let isFlipping = false;
+    let selectedMode = null;
+
+    const pageSheetEl = document.getElementById("pageSheet");
+    const pagePillsEl = document.getElementById("pagePills");
+    const pageCounterEl = document.getElementById("pageCounter");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const swipeArea = document.getElementById("swipeArea");
+
+    const waLogoSvg = `
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5.016L2 22l5.156-1.344c1.469.797 3.125 1.219 4.875 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-1.984 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.328-5.141-4.531-.156-.203-1.234-1.641-1.234-3.125s.781-2.219 1.063-2.516c.281-.297.609-.375.813-.375.203 0 .406 0 .578.016.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.281.5-.141.172-.297.391-.422.516-.141.141-.297.297-.125.594.172.297.766 1.266 1.641 2.047 1.125 1 2.078 1.313 2.375 1.453.297.141.469.125.641-.078.172-.203.734-.859.938-1.156.203-.297.406-.25.688-.156.281.094 1.781.844 2.094 1 .313.156.516.234.594.359.078.141.078.797-.172 1.5z"/>
+      </svg>
+    `;
+
+    for (let i = 1; i <= TOTAL; i++) {
+      const pill = document.createElement("button");
+      pill.type = "button";
+      pill.className = "pill-btn";
+      pill.textContent = String(i).padStart(2, "0");
+      pill.addEventListener("click", () => turnToPage(i));
+      pagePillsEl.appendChild(pill);
+    }
+
+    function updateHeaderAndFooter() {
+      pagePillsEl.querySelectorAll(".pill-btn").forEach((pill, idx) => {
+        pill.classList.toggle("active", idx + 1 === currentPage);
+      });
+      const cur = String(currentPage).padStart(2, "0");
+      const tot = String(TOTAL).padStart(2, "0");
+      pageCounterEl.textContent = `Page ${cur} / ${tot}`;
+      prevBtn.disabled = currentPage === 1;
+      nextBtn.disabled = currentPage === TOTAL;
+    }
+
+    function buildPageContent(pageNum) {
+      if (pageNum === 1 || pageNum === 2 || pageNum === 4) {
+        return `
+          <div class="a4-image-wrapper">
+            <img src="${CONFIG.images[pageNum]}" alt="Page ${pageNum}" />
+          </div>
+        `;
+      }
+
+      if (pageNum === 3) {
+        const p3 = CONFIG.page3;
+        return `
+          <div class="ict-deco-card">
+            <div class="deco-top">
+              <span class="tech-badge">${p3.badge}</span>
+              <span class="binary-anim">${p3.binary}</span>
+            </div>
+            <h2 class="deco-heading">${p3.title}</h2>
+            <p class="deco-desc">${p3.desc}</p>
+            <a class="btn btn-primary" href="${p3.shortNoteUrl}" target="_blank" rel="noopener noreferrer">
+              <span>&#128196;</span>
+              <span>${p3.buttonText}</span>
+              <span>&#8599;</span>
+            </a>
+          </div>
+        `;
+      }
+
+      const p5 = CONFIG.page5;
+      const directWaUrl = `https://wa.me/${CONFIG.whatsappTargetNumber}?text=${encodeURIComponent("ආයුබෝවන්! ICT පන්ති පිළිබඳ විස්තර දැනගැනීමට කැමතියි.")}`;
+
+      return `
+        <div class="reg-card">
+          <h2 class="reg-title">${p5.title}</h2>
+          <p class="reg-sub">${p5.subtitle}</p>
+
+          <div class="option-grid">
+            <button type="button" class="mode-option-btn ${selectedMode === "Nanik - Gampaha" ? "selected" : ""}" data-mode="Nanik - Gampaha">
+              <span>Nanik - Gampaha</span>
+              <small>Physical Class</small>
+            </button>
+            <button type="button" class="mode-option-btn ${selectedMode === "Online - Island wide" ? "selected" : ""}" data-mode="Online - Island wide">
+              <span>Online - Island wide</span>
+              <small>Live Online Class</small>
+            </button>
+          </div>
+
+          <div class="form-panel ${selectedMode ? "active" : ""}" id="regFormPanel">
+            <div class="form-badge" id="selectedModeBadge">${selectedMode || ""}</div>
+            <form id="alClassForm">
+              <div class="field">
+                <label for="stuName">නම (Student Name)</label>
+                <input type="text" id="stuName" required placeholder="ඔබේ නම ඇතුළත් කරන්න" />
+              </div>
+
+              <div class="field">
+                <label for="stuBatch">A/L Batch</label>
+                <select id="stuBatch" required>
+                  <option value="2029 A/L" selected>2029 A/L</option>
+                  <option value="2028 A/L">2028 A/L</option>
+                  <option value="2027 A/L">2027 A/L</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="stuPhone">WhatsApp / දුරකථන අංකය</label>
+                <input type="tel" id="stuPhone" required placeholder="07X XXX XXXX" />
+              </div>
+
+              <div class="field">
+                <label for="stuSchool">පාසල (School)</label>
+                <input type="text" id="stuSchool" placeholder="පාසලේ නම" />
+              </div>
+
+              <button type="submit" class="btn btn-wa-submit">
+                Submit via WhatsApp &#10148;
+              </button>
+            </form>
+
+            <div class="yt-box" id="onlineYoutubeBox" style="display: ${selectedMode === "Online - Island wide" ? "block" : "none"};">
+              <a class="btn yt-link-btn" href="${p5.youtubeUrl}" target="_blank" rel="noopener noreferrer">
+                <span>&#9654;</span>
+                <span>${p5.youtubeButtonText}</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="contact-footer-box">
+            <div class="contact-text">
+              <strong>Contact us</strong>
+              <span>071 9905312 • Direct WhatsApp</span>
+            </div>
+            <a class="wa-direct-btn" href="${directWaUrl}" target="_blank" rel="noopener noreferrer">
+              ${waLogoSvg}
+              <span>WhatsApp</span>
+            </a>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindPage5Events() {
+      if (currentPage !== 5) return;
+
+      const optionBtns = pageSheetEl.querySelectorAll(".mode-option-btn");
+      const formPanel = document.getElementById("regFormPanel");
+      const badgeEl = document.getElementById("selectedModeBadge");
+      const ytBox = document.getElementById("onlineYoutubeBox");
+      const formEl = document.getElementById("alClassForm");
+
+      optionBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedMode = btn.getAttribute("data-mode");
+          optionBtns.forEach((b) => b.classList.toggle("selected", b === btn));
+          badgeEl.textContent = `Selected: ${selectedMode}`;
+          formPanel.classList.add("active");
+          ytBox.style.display = selectedMode === "Online - Island wide" ? "block" : "none";
+        });
+      });
+
+      if (formEl) {
+        formEl.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const name = document.getElementById("stuName").value.trim();
+          const batch = document.getElementById("stuBatch").value;
+          const phone = document.getElementById("stuPhone").value.trim();
+          const school = document.getElementById("stuSchool").value.trim();
+
+          const message =
+            `ආයුබෝවන්! A/L ICT Class Registration:\n` +
+            `• Option: ${selectedMode}\n` +
+            `• Name: ${name}\n` +
+            `• Batch: ${batch}\n` +
+            `• Phone/WhatsApp: ${phone}` +
+            (school ? `\n• School: ${school}` : "");
+
+          const waUrl = `https://wa.me/${CONFIG.whatsappTargetNumber}?text=${encodeURIComponent(message)}`;
+          window.open(waUrl, "_blank", "noopener,noreferrer");
+        });
+      }
+    }
+
+    function turnToPage(targetPage, animate = true) {
+      if (targetPage < 1 || targetPage > TOTAL || targetPage === currentPage || isFlipping) return;
+
+      if (!animate) {
+        currentPage = targetPage;
+        pageSheetEl.innerHTML = buildPageContent(currentPage);
+        bindPage5Events();
+        updateHeaderAndFooter();
+        return;
+      }
+
+      isFlipping = true;
+      const goingForward = targetPage > currentPage;
+      pageSheetEl.classList.remove("flip-in-next", "flip-in-prev");
+      pageSheetEl.classList.add(goingForward ? "flip-out-next" : "flip-out-prev");
+
+      setTimeout(() => {
+        currentPage = targetPage;
+        pageSheetEl.innerHTML = buildPageContent(currentPage);
+        bindPage5Events();
+        updateHeaderAndFooter();
+
+        pageSheetEl.classList.remove("flip-out-next", "flip-out-prev");
+        void pageSheetEl.offsetWidth;
+        pageSheetEl.classList.add(goingForward ? "flip-in-next" : "flip-in-prev");
+
+        setTimeout(() => {
+          pageSheetEl.classList.remove("flip-in-next", "flip-in-prev");
+          isFlipping = false;
+        }, 520);
+      }, 260);
+    }
+
+    prevBtn.addEventListener("click", () => turnToPage(currentPage - 1));
+    nextBtn.addEventListener("click", () => turnToPage(currentPage + 1));
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") turnToPage(currentPage + 1);
+      if (e.key === "ArrowLeft") turnToPage(currentPage - 1);
+    });
+
+    let touchStartX = 0;
+    swipeArea.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    swipeArea.addEventListener("touchend", (e) => {
+      const diff = touchStartX - e.changedTouches[0].screenX;
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) turnToPage(currentPage + 1);
+        else turnToPage(currentPage - 1);
+      }
+    }, { passive: true });
+
+    pageSheetEl.innerHTML = buildPageContent(1);
+    updateHeaderAndFooter();
+  </script>
+</body>
+</html>
